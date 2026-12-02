@@ -1,28 +1,14 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 chcp 65001 >nul
 cd /d "%~dp0"
-if exist "quanlykho_nxd.exe" (
-  start "Kho Hoa Gia Đình" "quanlykho_nxd.exe"
-  exit /b 0
-)
-if exist "build\windows\x64\runner\Release\quanlykho_nxd.exe" (
-  start "Kho Hoa Gia Đình" "build\windows\x64\runner\Release\quanlykho_nxd.exe"
-  exit /b 0
-)
-where flutter >nul 2>nul
-if errorlevel 1 (
-  echo Chưa có bản chạy. Tải KhoHoa-Windows từ GitHub Actions rồi giải nén toàn bộ.
-  echo Hướng dẫn: docs\HUONG_DAN_CHAY.md
+if not exist "%~dp0scripts\windows\Start-KhoHoa.ps1" (
+  echo Thiếu bộ khởi chạy. Hãy giải nén toàn bộ KhoHoa-Launcher.zip trước khi chạy.
+  echo https://github.com/cuongihere/quanlykho-nxd/releases/latest
   pause
   exit /b 1
 )
-call flutter pub get
-if errorlevel 1 goto failed
-call flutter run -d windows
-if errorlevel 1 goto failed
-exit /b 0
-:failed
-echo Không khởi động được. Xem lỗi phía trên và docs\HUONG_DAN_CHAY.md.
-pause
-exit /b 1
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\windows\Start-KhoHoa.ps1" -AppRoot "%~dp0app"
+set "NXD_EXIT_CODE=%errorlevel%"
+if not "%NXD_EXIT_CODE%"=="0" pause
+exit /b %NXD_EXIT_CODE%

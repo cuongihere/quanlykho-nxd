@@ -6,20 +6,32 @@
 
 ## Lấy bản chạy
 
-Mở [GitHub Actions](https://github.com/cuongihere/quanlykho-nxd/actions/workflows/build.yml), chọn lần build thành công rồi tải artifact:
+### Windows: bấm chạy, tự tải đủ ứng dụng
+
+1. Tải [KhoHoa-Launcher.zip](https://github.com/cuongihere/quanlykho-nxd/releases/latest/download/KhoHoa-Launcher.zip), giải nén toàn bộ vào một thư mục có quyền ghi, ví dụ `D:\KhoHoa`.
+2. Mở **`CHAY_KHO_HOA.bat`**. Lần đầu, bộ khởi chạy tự tải bản Windows đã build cùng DLL cần thiết vào thư mục **`app`**, kiểm tra SHA-256, giải nén rồi mở app.
+3. Các lần sau vẫn mở cùng file BAT; dùng bản có sẵn ngay cả khi mất mạng. Muốn cập nhật: đóng app rồi mở **`CAP_NHAT_KHO_HOA.bat`**.
+
+**Không cần cài Flutter, Dart, Git, Node hoặc Visual Studio để dùng app.** Thư viện Visual C++ được đóng kèm cạnh EXE. Không gọi Flutter đã cài trên máy, nên không còn lỗi lệch Flutter 3.50.0/3.50.1 khi bấm chạy.
+
+Nếu đã tải mã nguồn repo, cập nhật/giải nén bản mới đầy đủ rồi dùng `CHAY_KHO_HOA.bat` ngay trong repo. Bộ khởi chạy không đổi Flutter trong máy, không di chuyển hoặc xóa dữ liệu kho đang có.
+
+Gói tải công khai tại [Releases](https://github.com/cuongihere/quanlykho-nxd/releases/latest); không cần tải artifact thủ công. [Chi tiết cài Windows](docs/WINDOWS_LAUNCHER.md).
+
+### Các gói khác
 
 | Nền tảng | Artifact | Cách mở |
 |---|---|---|
-| Windows x64 | [KhoHoa-Windows](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561713722) | Giải nén toàn bộ ZIP rồi chạy `quanlykho_nxd.exe`. Giữ DLL và thư mục `data` cạnh EXE. |
+| Windows x64 — tải sẵn đầy đủ | [KhoHoa-Windows-x64.zip](https://github.com/cuongihere/quanlykho-nxd/releases/latest/download/KhoHoa-Windows-x64.zip) | Giải nén toàn bộ ZIP rồi chạy `quanlykho_nxd.exe`. Giữ DLL và thư mục `data` cạnh EXE. |
 | Android | [KhoHoa-Android-debug](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561108595) | Giải nén ZIP, cài `app-debug.apk`. Đây là APK thử nghiệm nội bộ. |
 
-Hai liên kết trên thuộc [lần build 0.1.0 đã thành công](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262).
+Trạng thái build và kiểm chứng mới nhất được ghi trong [VALIDATION.md](docs/VALIDATION.md).
 
 - [Hướng dẫn cài, sử dụng và tự build](docs/HUONG_DAN_CHAY.md)
 - [Cài Google để PC và Android dùng chung kho](docs/GOOGLE_SETUP.md)
 - **Cài đặt → Mở dữ liệu mẫu** để thử app. Kho mẫu tách riêng, không ghi đè kho thật hoặc gửi dữ liệu lên Google.
 
-Artifacts xuất hiện khi build thành công và lưu 30 ngày. Có thể cần đăng nhập GitHub để tải. APK thử nghiệm chưa có khóa ký phát hành riêng; xem hướng dẫn trước khi cập nhật hoặc gỡ cài đặt.
+Artifact Android lưu 30 ngày và có thể cần đăng nhập GitHub để tải. Các gói Windows trên Releases không phụ thuộc thời hạn artifact. APK thử nghiệm chưa có khóa ký phát hành riêng; xem hướng dẫn trước khi cập nhật hoặc gỡ cài đặt.
 
 ## Đã triển khai
 
@@ -88,7 +100,7 @@ flutter test --reporter expanded
 node --test backend/tests/*.test.cjs
 ```
 
-Trên Windows: `CHAY_KHO_HOA.bat` mở app; `BUILD_WINDOWS.bat` và `BUILD_ANDROID.bat` kiểm thử rồi tạo bản chạy. Có thể chạy `flutter run -d windows` hoặc `flutter run -d <ID_ANDROID>`.
+`CHAY_KHO_HOA.bat` luôn mở bản Windows đã đóng gói. `BUILD_WINDOWS.bat`, `BUILD_ANDROID.bat` và `flutter run -d windows` dành cho người phát triển muốn biên dịch mã nguồn; các lệnh này cần đúng SDK và bộ công cụ build.
 
 `flutter run -d chrome` chỉ mở kho mẫu trong bộ nhớ, không lưu kho thật. Để dựng lại ảnh giao diện:
 

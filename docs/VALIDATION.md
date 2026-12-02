@@ -2,6 +2,17 @@
 
 Ngày 02/12/2026. Tài liệu ghi những gì đã thực thi, tách biệt với bước cài đặt thực tế còn lại.
 
+## Cập nhật bộ khởi chạy Windows
+
+Đã thay đường chạy phụ thuộc Flutter bằng bộ tải runtime công khai vào `app`. [Hướng dẫn Windows](WINDOWS_LAUNCHER.md) mô tả cách dùng và vị trí dữ liệu.
+
+- `scripts/windows/tests/Bootstrap.Tests.ps1`: **16/16 pass** trên PowerShell 7.7/Linux, không Pester. Kiểm tra cài lần đầu, đường dẫn Unicode/khoảng trắng, mở offline, mất DLL, thiếu AOT, SHA sai, ZIP traversal, tải gián đoạn, giữ bản cũ khi cập nhật lỗi, rebuild cùng commit và khóa cài đặt.
+- Script sử dụng cú pháp PowerShell 5.1; kiểm chứng PowerShell 5.1 và chạy EXE thật phải qua Windows CI.
+- Packaging kèm runtime C++ từ Visual Studio Redist, xác minh PE x64 và thử EXE từ ZIP với PATH chỉ Windows. Luồng tải release công khai được kiểm tra riêng sau phát hành.
+- Không di chuyển hoặc thay đổi SQLite/token của thiết bị. Bộ tải chỉ quản lý các file chương trình trong `app`.
+
+Kết quả CI của cập nhật này được ghi sau khi workflow hoàn tất; các bằng chứng 0.1.0 bên dưới thuộc bản build ban đầu.
+
 ## Kết quả tại môi trường phát triển
 
 Flutter 3.50.1, Dart 3.14, Linux x64.

@@ -44,6 +44,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Kiểm thử launcher trên PowerShell 5.1
+        shell: powershell
+        run: .\scripts\windows\tests\Bootstrap.Tests.ps1
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'
@@ -51,12 +56,102 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build windows --release
+      - name: Đóng gói runtime, kiểm tra DLL và khởi động từ ZIP
+        shell: pwsh
+        run: ./scripts/windows/Package-Windows.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: KhoHoa-Windows
-          path: build/windows/x64/runner/Release/
+          path: |
+            dist/windows/KhoHoa-Windows-x64.zip
+            dist/windows/windows-latest.json
+            dist/windows/KhoHoa-Launcher.zip
           if-no-files-found: error
           retention-days: 30
+
+  release_windows:
+    name: Phát hành Windows tải trực tiếp
+    needs: windows
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: KhoHoa-Windows
+          path: dist/windows
+      - name: Kiểm tra manifest và cấu trúc ZIP trước phát hành
+        env:
+          RELEASE_TAG: windows-build-${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, zipfile
+          root = pathlib.Path('dist/windows')
+          manifest = json.loads((root / 'windows-latest.json').read_text(encoding='utf-8'))
+          assert manifest['schemaVersion'] == 1
+          assert manifest['commit'] == os.environ['GITHUB_SHA']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+_-]+)?', manifest['version'])
+          assert manifest['assetName'] == 'KhoHoa-Windows-x64.zip'
+          expected_url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['RELEASE_TAG']}/{manifest['assetName']}"
+          assert manifest['downloadUrl'] == expected_url
+          assert hashlib.sha256((root / manifest['assetName']).read_bytes()).hexdigest() == manifest['sha256']
+          with zipfile.ZipFile(root / manifest['assetName']) as z:
+              names = {i.filename.replace('\\', '/') for i in z.infolist()}
+              assert {'quanlykho_nxd.exe', 'flutter_windows.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'data/icudtl.dat', 'data/app.so'} <= names
+              assert all(not name.startswith('/') and '..' not in pathlib.PurePosixPath(name).parts for name in names)
+          with zipfile.ZipFile(root / 'KhoHoa-Launcher.zip') as z:
+              names = {i.filename.replace('\\', '/') for i in z.infolist() if not i.is_dir()}
+              assert names == {'CHAY_KHO_HOA.bat', 'CAP_NHAT_KHO_HOA.bat', 'scripts/windows/Start-KhoHoa.ps1'}
+          print(f"Validated Windows {manifest['version']} from {manifest['commit']}")
+          PY
+      - name: Tải đủ assets vào draft rồi mới cập nhật bản mới nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: windows-build-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c "import json; print(json.load(open('dist/windows/windows-latest.json'))['version'])")
+          state="$RUNNER_TEMP/windows-release-state.json"
+          if gh release view "$RELEASE_TAG" --json isDraft,targetCommitish > "$state" 2>/dev/null; then
+            target=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['targetCommitish'])" "$state")
+            if [ "$target" != "$GITHUB_SHA" ]; then
+              echo 'Release tag is already assigned to a different commit.' >&2
+              exit 1
+            fi
+            draft=$(python3 -c "import json,sys; print(str(json.load(open(sys.argv[1]))['isDraft']).lower())" "$state")
+            if [ "$draft" != 'true' ]; then
+              echo 'This run is already published; immutable release assets are not overwritten.'
+              exit 0
+            fi
+          else
+            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft \
+              --title "Kho Hoa Windows $version (build $GITHUB_RUN_NUMBER)" \
+              --notes "Windows x64 portable. Tải KhoHoa-Launcher.zip, giải nén và mở CHAY_KHO_HOA.bat. Launcher tự tải bản chạy cùng thư viện cần thiết vào thư mục app. Commit: $GITHUB_SHA."
+          fi
+          gh release upload "$RELEASE_TAG" \
+            dist/windows/KhoHoa-Windows-x64.zip \
+            dist/windows/windows-latest.json \
+            dist/windows/KhoHoa-Launcher.zip --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest
+          url=$(gh release view "$RELEASE_TAG" --json url --jq .url)
+          echo "Windows release: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  published_launcher:
+    name: Mở bản công khai trên Windows sạch
+    needs: release_windows
+    runs-on: windows-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tải launcher công khai và cài lần đầu bằng BAT
+        shell: powershell
+        run: .\scripts\windows\tests\Published-Launcher.Tests.ps1
 
   android:
     name: Android APK thử nghiệm

@@ -4,18 +4,22 @@
 
 ## 1. Lấy bản chạy
 
-Mở [GitHub Actions của repo](https://github.com/cuongihere/quanlykho-nxd/actions/workflows/build.yml), chọn lần build thành công gần nhất. Các commit chỉ sửa tài liệu không tạo bản cài mới. Trong **Artifacts**:
+**Windows:** tải [KhoHoa-Launcher.zip](https://github.com/cuongihere/quanlykho-nxd/releases/latest/download/KhoHoa-Launcher.zip), giải nén toàn bộ vào thư mục có quyền ghi rồi bấm **`CHAY_KHO_HOA.bat`**. Lần đầu tự tải EXE, DLL và dữ liệu chạy vào thư mục `app`; những lần sau mở bản đã có, không cần mạng để khởi động. Không cần Flutter hoặc Visual Studio trên máy sử dụng. Khi cần cập nhật, đóng app rồi bấm `CAP_NHAT_KHO_HOA.bat`.
+
+Nếu đã tải mã nguồn, cập nhật đủ các file trong repo rồi chạy BAT trên. Chi tiết cấu trúc thư mục và xử lý sự cố: [WINDOWS_LAUNCHER.md](WINDOWS_LAUNCHER.md).
+
+**Android:** mở [GitHub Actions của repo](https://github.com/cuongihere/quanlykho-nxd/actions/workflows/build.yml), chọn lần build thành công gần nhất và tải APK trong **Artifacts**. Các commit chỉ sửa tài liệu không tạo bản cài mới.
 
 | File | Cách dùng |
 |---|---|
-| [KhoHoa-Windows — bản 0.1.0](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561713722) | Tải ZIP, giải nén **toàn bộ** ra một thư mục, chạy `quanlykho_nxd.exe`. Giữ các DLL và thư mục `data` cạnh EXE. |
+| [KhoHoa-Windows-x64 — tải sẵn đầy đủ](https://github.com/cuongihere/quanlykho-nxd/releases/latest/download/KhoHoa-Windows-x64.zip) | Tải ZIP, giải nén **toàn bộ** ra một thư mục, chạy `quanlykho_nxd.exe`. Giữ các DLL và thư mục `data` cạnh EXE. |
 | [KhoHoa-Android-debug — bản 0.1.0](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561108595) | Tải ZIP, giải nén lấy `app-debug.apk`, chép sang điện thoại rồi cài. Đây là bản thử nghiệm nội bộ. |
 
-Artifacts chỉ có sau khi cả kiểm thử và build thành công. Có thể cần đăng nhập GitHub để tải. Chúng được lưu 30 ngày; nút **Run workflow** cho phép tạo lại từ mã nguồn.
+Windows Releases chỉ được xuất bản sau khi build, đóng gói và kiểm tra mở EXE thành công; các gói được tải công khai. Android Artifacts có thể cần đăng nhập GitHub, lưu 30 ngày; nút **Run workflow** cho phép tạo lại từ mã nguồn.
 
 APK từ CI dùng khóa debug của máy build, chưa phải bản phát hành với khóa ký riêng của gia đình. Giữ khóa ký ổn định trước khi dùng các bản cập nhật lâu dài. Nếu Android báo chữ ký không khớp khi cài bản khác, **xuất sao lưu và hoàn tất đồng bộ trước** khi cân nhắc gỡ bản cũ. Gỡ app có thể xóa dữ liệu chưa đồng bộ.
 
-Windows có thể cần Microsoft Visual C++ Redistributable x64 tương ứng runtime của Flutter. Không chỉ sao chép riêng EXE từ thư mục build.
+Gói Windows mới đã kèm DLL Visual C++ phù hợp ngay cạnh EXE; không tải DLL rời từ website khác hoặc chỉ chép riêng EXE.
 
 ## 2. Mở lần đầu
 
@@ -64,7 +68,7 @@ flutter pub get
 flutter run -d windows
 ```
 
-Hoặc chạy `CHAY_KHO_HOA.bat`. Để tạo bản portable, chạy `BUILD_WINDOWS.bat`; kết quả ở `build/windows/x64/runner/Release/`.
+`CHAY_KHO_HOA.bat` dùng bản đã build từ Releases, không tự biên dịch nguồn. Để tự build, chạy `BUILD_WINDOWS.bat`; kết quả ở `build/windows/x64/runner/Release/`. Quy trình CI còn đóng kèm Visual C++ runtime, kiểm tra mở app và tạo ZIP hoàn chỉnh bằng `scripts/windows/Package-Windows.ps1`.
 
 ### Android
 
