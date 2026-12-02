@@ -159,3 +159,11 @@ Quy cách phân loại SKU/biến thể; quy tắc mã dễ đọc và kích th�
 ## 12. Quy tắc cập nhật dự án
 
 Đọc README trước khi viết code. Khi có yêu cầu mới, cập nhật tài liệu và phân biệt yêu cầu người dùng, đề xuất và tính năng thực sự đã triển khai. Không đánh dấu hoàn thành nếu chưa có code/kiểm thử. Khi tài liệu lớn hơn, tách thành docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/ROADMAP.md và liên kết từ README. Không đưa dữ liệu thật hoặc bí mật lên GitHub.
+
+## 13. Thiết kế giao diện tạm duyệt (02/12/2026)
+
+- [Mockup vector sáu màn hình Windows/Android](docs/ui/mockup-v0.1.svg).
+- [Đặc tả UI và design tokens](docs/ui/UI_SPEC.md).
+- [Hướng dẫn bắt buộc cho coding agent](AGENTS.md).
+
+Dựng giao diện với dữ liệu mẫu trước, đối chiếu screenshot build thật rồi mới kết nối backend. Mockup là bản vector tái dựng, không phải PNG gốc hoặc app đã build.
