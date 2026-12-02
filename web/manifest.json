@@ -1,0 +1,35 @@
+{
+    "name": "Kho Hoa Gia Đình",
+    "short_name": "Kho Hoa Gia Đình",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#32783D",
+    "theme_color": "#32783D",
+    "description": "Bản thử giao diện với dữ liệu mẫu.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

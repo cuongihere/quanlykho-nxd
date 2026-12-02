@@ -63,5 +63,10 @@ AppShell, AppHeader, SyncStatus, KpiCard, ProductThumbnail, StockSummary, Produc
 4. Chỉ đánh dấu hoàn thành sau khi có ảnh chụp build và kiểm thử. Sau khi duyệt UI mới tích hợp SQLite/API Google, vẫn giữ mock repository để test.
 5. Không đổi chủ đạo, thêm chức năng ERP thừa, hoặc bỏ màn hình khi chưa có yêu cầu. Nếu cần thay đổi thiết kế, cập nhật spec và ghi lý do.
 
-## Trạng thái
-Chưa có Flutter source/build/test tại thời điểm ghi tài liệu. Tên app, kích thước và màu token là giá trị đề xuất để chuyển mockup thành thiết kế có thể code; ảnh AI không phải tiêu chuẩn pixel-perfect.
+## Trạng thái triển khai 0.1.0
+
+Đã có Flutter source trong `lib/ui`, theme Noto Sans đóng gói offline, sidebar PC và thanh điều hướng điện thoại. Ảnh widget render từ code nằm tại [screenshots](screenshots/), dùng dữ liệu mẫu tách khỏi kho thật. Kết quả kiểm thử và build thực tế xem [VALIDATION.md](../VALIDATION.md).
+
+Các màn hình mở rộng (nhập/bán, từng UID, mẫu cắm, kiểm kê, lịch sử, cài đặt) dùng chung theme/component. Phiếu cắm mới mở bằng dialog rồi chuyển sang trang chi tiết; phần nguyên liệu và tổng giá vốn được xếp dọc trên điện thoại. Trạng thái ảnh chờ được hiển thị cùng giao dịch chờ để không báo đồng bộ xong khi ảnh còn thiếu.
+
+Mockup giữ vai trò tham chiếu bố cục; các con số được lấy từ controller và QR encode UID thật. Ảnh render widget không thay thế kiểm tra camera, máy in hoặc app trên Windows/Android vật lý.

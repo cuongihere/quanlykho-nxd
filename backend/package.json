@@ -1,0 +1,7 @@
+{
+  "name": "nxd-inventory-backend-tests",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {"test": "node --test tests/*.test.cjs"},
+  "engines": {"node": ">=20"}
+}

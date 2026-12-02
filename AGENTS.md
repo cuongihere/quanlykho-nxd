@@ -1,7 +1,7 @@
 # AGENTS.md — hướng dẫn phát triển quanlykho-nxd
 
 ## Đọc trước khi làm việc
-1. [README.md](README.md) — nghiệp vụ, phạm vi, kiến trúc và tiêu chí nghiệm thu.
+1. [README.md](README.md), [yêu cầu](docs/REQUIREMENTS.md), [kiến trúc](docs/ARCHITECTURE.md) — phạm vi đã làm, nghiệp vụ và cách lưu/đồng bộ dữ liệu.
 2. [docs/ui/UI_SPEC.md](docs/ui/UI_SPEC.md) — design system, responsive shell, route, component, nghiệm thu giao diện.
 3. [docs/ui/mockup-v0.1.svg](docs/ui/mockup-v0.1.svg) — bản vector tham chiếu sáu màn hình người dùng đã tạm duyệt.
 
@@ -13,3 +13,18 @@
 - Không hiển thị sync thành công khi còn pending/conflict. Không cho serialized UID có số lượng >1; QR hiển thị trong app phải encode UID thật.
 - Đọc code/tài liệu hiện hữu trước khi thay đổi; cập nhật tài liệu và tiêu chí test khi có yêu cầu mới; không commit credential/dữ liệu thật/ảnh kho thật vào repo public.
 - Mockup là bản tham chiếu tạm duyệt, không phải bằng chứng chức năng đã hoạt động. Nếu có mâu thuẫn, README về nghiệp vụ ưu tiên hơn hình ảnh.
+
+## Kiểm tra khi sửa code
+
+Flutter 3.50.1 / Dart 3.14, Node 22. Giữ `pubspec.lock` trong git.
+
+```sh
+flutter pub get
+flutter analyze
+flutter test --reporter expanded
+node --test backend/tests/*.test.cjs
+```
+
+Các test Dart trong `test/data/protocol_integration_test.dart` và `test/integration/backend_contract_test.dart` gọi Node để thực thi chính code Apps Script. Không xóa các test chống trùng, hai máy tranh cùng UID, lost ACK, SQLite reopen hoặc atomic assembly để né lỗi.
+
+Ảnh từ widget thật: `flutter test test/smoke/screens_test.dart --dart-define=DUMP_UI=true`. Đọc [VALIDATION.md](docs/VALIDATION.md) để phân biệt những gì đã chạy với các bước kiểm thử Google/camera/máy in thực tế còn lại. Web là demo trong bộ nhớ; không bật kho thật trên web bằng cách bỏ guard.
