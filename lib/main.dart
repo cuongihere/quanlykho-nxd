@@ -7,7 +7,9 @@ import 'application/inventory_controller.dart';
 import 'data/inventory_store.dart';
 import 'data/platform_store.dart';
 import 'platform/device_services.dart';
+import 'printing/label_printing_service.dart';
 import 'ui/app.dart';
+import 'ui/label_print_dialog.dart';
 import 'ui/services.dart';
 
 void main() {
@@ -26,6 +28,7 @@ class _InventoryBootstrapState extends State<InventoryBootstrap>
   InventoryController? _controller;
   String? _error;
   bool _starting = false;
+  final _labelPrinting = LabelPrintingService();
 
   @override
   void initState() {
@@ -103,8 +106,14 @@ class _InventoryBootstrapState extends State<InventoryBootstrap>
         controller: c,
         services: UiServices(
           pickImage: pickProductPhoto,
-          printUnits: (context, units) =>
-              printUnitLabels(context, units, c.products),
+          printUnits: (context, units) => showLabelPrintDialog(
+            context,
+            units,
+            c.allProducts,
+            service: _labelPrinting,
+          ),
+          configurePrinter: (context) =>
+              showPrinterSettingsDialog(context, service: _labelPrinting),
           exportData: (context) => exportInventory(context, c),
           restoreData: (context) => restoreInventory(context, c),
         ),

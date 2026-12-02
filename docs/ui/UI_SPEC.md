@@ -70,3 +70,11 @@ AppShell, AppHeader, SyncStatus, KpiCard, ProductThumbnail, StockSummary, Produc
 Các màn hình mở rộng (nhập/bán, từng UID, mẫu cắm, kiểm kê, lịch sử, cài đặt) dùng chung theme/component. Phiếu cắm mới mở bằng dialog rồi chuyển sang trang chi tiết; phần nguyên liệu và tổng giá vốn được xếp dọc trên điện thoại. Trạng thái ảnh chờ được hiển thị cùng giao dịch chờ để không báo đồng bộ xong khi ảnh còn thiếu.
 
 Mockup giữ vai trò tham chiếu bố cục; các con số được lấy từ controller và QR encode UID thật. Ảnh render widget không thay thế kiểm tra camera, máy in hoặc app trên Windows/Android vật lý.
+
+## Bổ sung 0.2.0: in tem cuộn và LAN
+
+Các nút in hiện có mở dialog chung `LabelPrintDialog`. PC dùng hai cột cấu hình/danh sách và xem trước; điện thoại xếp dọc, footer giữ số tem và nút thao tác. Theme, shell và bố cục các trang kho giữ theo token hiện hữu. Mục Máy in tem trong Cài đặt mở cùng phần thiết lập, không tự in.
+
+Cho chọn UID, tìm kiếm, chọn/bỏ chọn, số bản, khổ mm, DPI, giấy cuộn/A4 và cách in hệ thống/TSPL/ZPL. LAN hiển thị IP/cổng và nút kiểm tra kết nối. Xem trước sử dụng bitmap thật của UID đầu tiên được chọn. In thử luôn là một bản; nút chính ghi rõ tổng số tem, tối đa 500 tem/lượt. Khóa thao tác trong lúc gửi, hiển thị riêng lỗi, đã gửi và hủy hộp thoại; không báo giấy đã in xong từ kết quả TCP.
+
+Ảnh thực sinh từ widget với `DUMP_LABEL_UI=true`; test kiểm tra 360×800 và 1366×768, thêm ảnh kiểm tra 390×844. Hướng dẫn nghiệp vụ in tại [IN_TEM_LAN.md](../IN_TEM_LAN.md).

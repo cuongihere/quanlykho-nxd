@@ -8,6 +8,14 @@
 
 ## 1. Mục tiêu và phạm vi
 
+### Bổ sung đã yêu cầu: in tem qua LAN (02/12/2026)
+
+- Máy in tem ở cùng mạng LAN; thêm chức năng in tem mã cho từng đơn vị vật lý.
+- Triển khai chọn UID, xem trước, khổ tem tùy chỉnh, in thử/in lại và lưu cấu hình riêng thiết bị.
+- Có đường in qua trình điều khiển hệ thống và LAN trực tiếp cho TSPL/ZPL. Không tự suy đoán giao thức chỉ từ việc máy có cổng mạng; model/khổ tem thực tế còn chờ người dùng cung cấp.
+- In lại giữ UID cũ, không làm thay đổi tồn. Lỗi gửi một phần không tự retry để tránh lặp tem.
+- Hướng dẫn, giới hạn và cách kiểm tra máy thật: [IN_TEM_LAN.md](IN_TEM_LAN.md).
+
 ### Yêu cầu người dùng
 - Quản lý tồn kho thực tế chính xác là ưu tiên hàng đầu.
 - Có ứng dụng Windows và Android dùng chung dữ liệu; PC tắt vẫn sử dụng Android được.

@@ -35,7 +35,17 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test --reporter expanded
+      - run: flutter test --reporter expanded --dart-define=DUMP_LABELS=true --dart-define=DUMP_LABEL_UI=true
+      - name: Lưu mẫu tem và ảnh giao diện in từ code thật
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KhoHoa-Label-Preview
+          path: |
+            docs/printing/samples/
+            docs/ui/screenshots/*-label-print.png
+          if-no-files-found: warn
+          retention-days: 30
       - run: node --test backend/tests/*.test.cjs
 
   windows:

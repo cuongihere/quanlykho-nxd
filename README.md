@@ -2,7 +2,7 @@
 
 Ứng dụng Flutter cho **Windows và Android** quản lý hoa giả, bình, phụ kiện và bình hoa thành phẩm. Mỗi cành/bình có UID riêng; các máy dùng SQLite local và đồng bộ chung qua Google Apps Script + Sheets. Google Drive giữ ảnh và bản sao lưu; không cần PC bật liên tục.
 
-**Phiên bản đầu: 0.1.0 — ngày 02/12/2026.** Đã có mã ứng dụng, backend Google, kiểm thử tự động và **build Windows/Android thành công**. Backend cần được cài một lần bằng tài khoản Google của gia đình. Trạng thái kiểm chứng thực tế nằm trong [VALIDATION.md](docs/VALIDATION.md); chưa coi kiểm thử giả lập là nghiệm thu trên thiết bị và tài khoản Google thật.
+**Phiên bản mã nguồn: 0.2.0 — ngày 02/12/2026.** Có ứng dụng, backend Google và kiểm thử tự động; bản này bổ sung **in tem cuộn qua máy in LAN**. Backend cần được cài một lần bằng tài khoản Google của gia đình. Kết quả build và kiểm chứng thực tế nằm trong [VALIDATION.md](docs/VALIDATION.md); chưa coi kiểm thử giả lập là nghiệm thu trên thiết bị và tài khoản Google thật.
 
 ## Lấy bản chạy
 
@@ -29,6 +29,7 @@ Trạng thái build và kiểm chứng mới nhất được ghi trong [VALIDATI
 
 - [Hướng dẫn cài, sử dụng và tự build](docs/HUONG_DAN_CHAY.md)
 - [Cài Google để PC và Android dùng chung kho](docs/GOOGLE_SETUP.md)
+- [In tem cuộn và thiết lập máy in LAN](docs/IN_TEM_LAN.md)
 - **Cài đặt → Mở dữ liệu mẫu** để thử app. Kho mẫu tách riêng, không ghi đè kho thật hoặc gửi dữ liệu lên Google.
 
 Artifact Android lưu 30 ngày và có thể cần đăng nhập GitHub để tải. Các gói Windows trên Releases không phụ thuộc thời hạn artifact. APK thử nghiệm chưa có khóa ký phát hành riêng; xem hướng dẫn trước khi cập nhật hoặc gỡ cài đặt.
@@ -45,7 +46,8 @@ Artifact Android lưu 30 ngày và có thể cần đăng nhập GitHub để t�
 | Bình cũ chưa có công thức | Nhập trực tiếp thành phẩm, giữ giá vốn chưa biết; không tự trừ nguyên liệu lần nữa |
 | Kiểm kê | Đối chiếu UID thiếu/thừa; điều chỉnh vật tư theo số lượng có lý do và lịch sử |
 | Đồng bộ | SQLite + hàng đợi bền vững, khóa ghi server, kiểm tra revision, chống gửi trùng, tải sự kiện theo cursor, đối soát xung đột |
-| Ảnh và xuất dữ liệu | Chụp/chọn/nén ảnh, hàng đợi ảnh riêng, PDF tem QR A4, CSV cho Excel, JSON sao lưu/khôi phục local |
+| In tem | Chọn từng UID, xem trước, khổ tem tùy chỉnh, in thử, tem cuộn/A4, trình điều khiển Windows/Android hoặc LAN TSPL/ZPL trực tiếp, cấu hình riêng từng máy |
+| Ảnh và xuất dữ liệu | Chụp/chọn/nén ảnh, hàng đợi ảnh riêng, CSV cho Excel, JSON sao lưu/khôi phục local |
 | Giao diện | Tiếng Việt, PC có sidebar, điện thoại có thanh điều hướng dưới; màu xanh/trắng theo mockup |
 
 ### Quy tắc tồn kho
@@ -53,6 +55,8 @@ Artifact Android lưu 30 ngày và có thể cần đăng nhập GitHub để t�
 **SKU là loại hàng; UID là một món vật lý.** Nhập 10 cành HHT tạo 10 UID. Tem encode UID đầy đủ; mã chữ có SKU và UUID, không dùng bộ đếm cục bộ dễ trùng giữa hai máy.
 
 App hiển thị riêng **tồn xác nhận**, **biến động chờ** và **tồn dự kiến**. Khi có mạng, giao dịch tự đồng bộ sau thao tác, khi mở/quay lại app và khoảng 30 giây trong foreground. Phiếu lỗi nghiệp vụ được giữ để đối soát.
+
+**In tem:** mở **Cài đặt → Máy in tem** để chọn cách kết nối và khổ giấy. Các nút **In tem / In lại tem** cho chọn UID, xem trước và in thử một tem. Máy hỗ trợ TSPL/ZPL có thể nhận trực tiếp từ Android/Windows qua IP, không cần PC làm trung gian. Với máy khác, dùng trình điều khiển hệ thống tương thích. App không tự gửi lại lệnh in bị gián đoạn, và in lại không đổi tồn kho. [Hướng dẫn chi tiết và phạm vi máy hỗ trợ](docs/IN_TEM_LAN.md).
 
 Hai máy cùng xuất một UID: server chỉ nhận một giao dịch. Khi offline, chưa thể khẳng định máy khác chưa sử dụng món hàng đó; số tồn xác nhận là trạng thái ở lần tải gần nhất. Hỏng ảnh không chặn xác nhận giao dịch kho.
 
@@ -77,7 +81,8 @@ lib/
   domain/           SKU, UID, phiếu cắm, sự kiện, revision
   application/      Nghiệp vụ kho, pending/confirmed, worker đồng bộ
   data/             SQLite, secure storage, HTTP Google
-  platform/         Ảnh, in PDF QR, xuất CSV/JSON
+  platform/         Ảnh, xuất CSV/JSON
+  printing/         Tem QR/PDF, TSPL/ZPL, TCP LAN, cấu hình riêng thiết bị
   ui/               Shell responsive và các màn hình tiếng Việt
 backend/            Apps Script + luật nghiệp vụ + test JavaScript
 android/            Runner Android

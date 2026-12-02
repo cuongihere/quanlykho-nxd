@@ -5,6 +5,7 @@
 2. [docs/ui/UI_SPEC.md](docs/ui/UI_SPEC.md) — design system, responsive shell, route, component, nghiệm thu giao diện.
 3. [docs/ui/mockup-v0.1.svg](docs/ui/mockup-v0.1.svg) — bản vector tham chiếu sáu màn hình người dùng đã tạm duyệt.
 4. [Windows launcher](docs/WINDOWS_LAUNCHER.md) — bấm chạy phải tự tải runtime vào `app`, không phụ thuộc Flutter/Visual Studio cài trên máy sử dụng.
+5. [In tem LAN](docs/IN_TEM_LAN.md) — UID trên QR bất biến; xem trước, PDF và lệnh LAN dùng cùng bitmap; không tự gửi lại một lượt in có thể đã nhận.
 
 ## Quy tắc bắt buộc
 - Ưu tiên tồn kho chính xác, không ghi đè snapshot, UID bất biến, ledger/outbox chống trùng.
@@ -15,6 +16,7 @@
 - Đọc code/tài liệu hiện hữu trước khi thay đổi; cập nhật tài liệu và tiêu chí test khi có yêu cầu mới; không commit credential/dữ liệu thật/ảnh kho thật vào repo public.
 - Mockup là bản tham chiếu tạm duyệt, không phải bằng chứng chức năng đã hoạt động. Nếu có mâu thuẫn, README về nghiệp vụ ưu tiên hơn hình ảnh.
 - `CHAY_KHO_HOA.bat` dành cho người dùng, không được quay lại fallback `flutter run`. SDK chỉ dùng khi build; runtime C++ được đóng kèm. Thay đổi launcher phải giữ kiểm tra hash, staging/current nguyên tử, mở offline và dữ liệu kho hiện có.
+- In tem không được tạo hoặc sửa giao dịch kho/UID. Cấu hình máy in chỉ thuộc thiết bị; không đưa IP vào sync/backup kho. Kiểm tra TCP không gửi lệnh in. Phải báo đúng trạng thái đã gửi/chưa rõ kết quả, không cam kết giấy đã in chỉ dựa vào socket.flush.
 
 ## Kiểm tra khi sửa code
 

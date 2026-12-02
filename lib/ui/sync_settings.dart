@@ -298,6 +298,33 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: 'Kết nối, sao lưu và quản lý dữ liệu trên thiết bị.',
           ),
           const SizedBox(height: 22),
+          if (widget.services.configurePrinter != null) ...[
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeading(
+                    title: 'Máy in tem',
+                    subtitle:
+                        'Khổ tem, máy in hệ thống hoặc máy in trong mạng LAN.',
+                  ),
+                  const SizedBox(height: 16),
+                  AsyncActionButton(
+                    label: 'Cài đặt máy in tem',
+                    icon: Icons.print_outlined,
+                    outlined: true,
+                    onPressed: () => widget.services.configurePrinter!(context),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Lưu riêng trên thiết bị này. In tem tại Nhập kho, Từng đơn vị hoặc chi tiết sản phẩm.',
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

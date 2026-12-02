@@ -3,13 +3,9 @@ import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../application/inventory_controller.dart';
@@ -95,125 +91,6 @@ Future<Uint8List?> pickProductPhoto(BuildContext context) async {
     throw const InventoryException('Chọn ảnh nhỏ hơn 25 MB.');
   }
   return compute(_compressPhoto, await selected.readAsBytes());
-}
-
-Future<void> printUnitLabels(
-  BuildContext context,
-  List<StockUnit> units,
-  List<Product> products,
-) async {
-  if (units.isEmpty) {
-    throw const InventoryException('Chọn ít nhất một đơn vị để in tem.');
-  }
-  final font = pw.Font.ttf(
-    await rootBundle.load('assets/fonts/NotoSans-Regular.ttf'),
-  );
-  final bold = pw.Font.ttf(
-    await rootBundle.load('assets/fonts/NotoSans-Bold.ttf'),
-  );
-  final doc = pw.Document(
-    theme: pw.ThemeData.withFont(base: font, bold: bold),
-  );
-  final productMap = {for (final product in products) product.id: product};
-  const mm = PdfPageFormat.mm;
-  for (var pageStart = 0; pageStart < units.length; pageStart += 24) {
-    final pageUnits = units.skip(pageStart).take(24).toList();
-    doc.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(12 * mm),
-        build: (context) => pw.Column(
-          children: [
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Text(
-                  'KHO HOA GIA ĐÌNH · TEM TỪNG ĐƠN VỊ',
-                  style: pw.TextStyle(
-                    fontSize: 9,
-                    fontWeight: pw.FontWeight.bold,
-                  ),
-                ),
-                pw.Text(
-                  '${pageStart + 1}–${pageStart + pageUnits.length}',
-                  style: const pw.TextStyle(fontSize: 9),
-                ),
-              ],
-            ),
-            pw.SizedBox(height: 5 * mm),
-            for (var row = 0; row < (pageUnits.length / 3).ceil(); row++) ...[
-              pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  for (var column = 0; column < 3; column++) ...[
-                    if (column > 0) pw.SizedBox(width: 3 * mm),
-                    if (row * 3 + column < pageUnits.length)
-                      _label(pageUnits[row * 3 + column], productMap, mm)
-                    else
-                      pw.SizedBox(width: 60 * mm),
-                  ],
-                ],
-              ),
-              pw.SizedBox(height: 2 * mm),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-  final bytes = await doc.save();
-  await Printing.layoutPdf(
-    name: 'Tem-QR-Kho-Hoa.pdf',
-    format: PdfPageFormat.a4,
-    dynamicLayout: false,
-    onLayout: (_) async => bytes,
-  );
-}
-
-pw.Widget _label(StockUnit unit, Map<String, Product> products, double mm) {
-  final product = products[unit.productId];
-  return pw.Container(
-    width: 60 * mm,
-    height: 30 * mm,
-    padding: pw.EdgeInsets.all(2 * mm),
-    decoration: pw.BoxDecoration(
-      border: pw.Border.all(color: PdfColors.grey400, width: 0.4),
-    ),
-    child: pw.Row(
-      children: [
-        pw.BarcodeWidget(
-          barcode: pw.Barcode.qrCode(),
-          data: unit.id,
-          width: 21 * mm,
-          height: 21 * mm,
-          drawText: false,
-        ),
-        pw.SizedBox(width: 2 * mm),
-        pw.Expanded(
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            mainAxisAlignment: pw.MainAxisAlignment.center,
-            children: [
-              pw.Text(
-                product?.name ?? unit.productId,
-                maxLines: 2,
-                style: pw.TextStyle(
-                  fontSize: 8,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              pw.SizedBox(height: 3),
-              pw.Text(
-                'SKU: ${product?.sku ?? ''}',
-                style: const pw.TextStyle(fontSize: 7),
-              ),
-              pw.Text(unit.code, style: const pw.TextStyle(fontSize: 7)),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 String _cell(Object? value) {

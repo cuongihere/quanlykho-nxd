@@ -1,7 +1,7 @@
 name: quanlykho_nxd
 description: Quản lý kho hoa gia đình trên Windows và Android.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: '>=3.14.0 <4.0.0'
@@ -23,6 +23,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   mobile_scanner: ^7.5.0
   qr_flutter: ^4.1.0
+  qr: ^3.0.3
   pdf: ^3.13.1
   printing: ^5.15.1
   image_picker: ^1.2.4
