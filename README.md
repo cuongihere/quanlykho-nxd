@@ -23,7 +23,7 @@ Gói tải công khai tại [Releases](https://github.com/cuongihere/quanlykho-n
 | Nền tảng | Artifact | Cách mở |
 |---|---|---|
 | Windows x64 — tải sẵn đầy đủ | [KhoHoa-Windows-x64.zip](https://github.com/cuongihere/quanlykho-nxd/releases/latest/download/KhoHoa-Windows-x64.zip) | Giải nén toàn bộ ZIP rồi chạy `quanlykho_nxd.exe`. Giữ DLL và thư mục `data` cạnh EXE. |
-| Android | [KhoHoa-Android-debug](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561108595) | Giải nén ZIP, cài `app-debug.apk`. Đây là APK thử nghiệm nội bộ. |
+| Android | [KhoHoa-Android-debug](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46829738227/artifacts/15580460431) | Giải nén ZIP, cài `app-debug.apk`. Đây là APK thử nghiệm nội bộ. |
 
 Trạng thái build và kiểm chứng mới nhất được ghi trong [VALIDATION.md](docs/VALIDATION.md).
 

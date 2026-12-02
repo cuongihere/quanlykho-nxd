@@ -1,6 +1,6 @@
 # Kiến trúc ứng dụng
 
-Tài liệu này mô tả **mã đã triển khai trong bản 0.1**, để người phát triển tiếp tục đúng luồng kho và đồng bộ. Hướng dẫn người dùng ở [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md); cấu hình máy chủ ở [GOOGLE_SETUP.md](GOOGLE_SETUP.md); hợp đồng JSON đầy đủ ở [backend/API.md](../backend/API.md).
+Tài liệu này mô tả **mã đã triển khai trong bản 0.2**, để người phát triển tiếp tục đúng luồng kho, đồng bộ và in tem. Hướng dẫn người dùng ở [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md); cấu hình máy chủ ở [GOOGLE_SETUP.md](GOOGLE_SETUP.md); hợp đồng JSON đầy đủ ở [backend/API.md](../backend/API.md).
 
 ## 1. Thành phần và nơi lưu dữ liệu
 
@@ -12,10 +12,13 @@ Tài liệu này mô tả **mã đã triển khai trong bản 0.1**, để ngư�
 | Kho khóa của hệ điều hành | Giữ token riêng của thiết bị qua `flutter_secure_storage` | `NativeTokenVault` trong cùng file |
 | Apps Script | Xác thực thiết bị, khóa ghi, kiểm tra nghiệp vụ, chống trùng, cung cấp feed sự kiện | [Code.gs](../backend/Code.gs), [Domain.gs](../backend/Domain.gs) |
 | Google Sheets / Drive của gia đình | Sheets giữ trạng thái và nhật ký chung; Drive giữ ảnh riêng tư và bản sao lưu Sheets | [backend](../backend) |
+| In tem riêng thiết bị | Renderer QR/tiếng Việt, PDF, TSPL/ZPL, TCP trực tiếp, cấu hình IP/khổ giấy trong JSON riêng | [lib/printing](../lib/printing), [hướng dẫn in LAN](IN_TEM_LAN.md) |
 
 PC không làm máy chủ cho điện thoại. Mỗi máy ghi local trước, liên lạc trực tiếp với cùng Apps Script khi có mạng. Không dùng Supabase, Firebase, máy chủ riêng hoặc dịch vụ AI trong runtime.
 
-UI gọi controller; UI không ghi SQLite hoặc sửa số tồn trực tiếp. Các dịch vụ camera, chọn/nén ảnh, in PDF, chia sẻ/xuất file được nối qua [UiServices](../lib/ui/services.dart) và [device_services.dart](../lib/platform/device_services.dart).
+UI gọi controller; UI không ghi SQLite hoặc sửa số tồn trực tiếp. Dịch vụ camera, chọn/nén ảnh, chia sẻ/xuất file được nối qua [UiServices](../lib/ui/services.dart) và [device_services.dart](../lib/platform/device_services.dart). In tem dùng `LabelPrintingService` riêng, nối vào cùng các nút in qua `UiServices`; một service dùng chung để ngăn hai lượt in/probe chạy đồng thời.
+
+`LabelRenderer` tạo bitmap đơn sắc chứa QR nguyên UID, dùng cùng bitmap cho preview, PDF và TSPL/ZPL. Cấu hình máy in ở `nxd_printer_settings.json` trong thư mục hỗ trợ ứng dụng, không nằm trong snapshot/outbox/backup kho và không đồng bộ lên Google. Toàn bộ lượt in được render trước khi mở socket. Gửi TCP chỉ có một lần thử; không áp dụng backoff/idempotency của đồng bộ kho cho máy in vì máy có thể đã in trước khi mất kết nối. In lại giữ nguyên UID và không gọi controller ghi kho.
 
 ## 2. Mô hình dữ liệu
 

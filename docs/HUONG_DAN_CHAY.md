@@ -13,7 +13,7 @@ Nếu đã tải mã nguồn, cập nhật đủ các file trong repo rồi ch�
 | File | Cách dùng |
 |---|---|
 | [KhoHoa-Windows-x64 — tải sẵn đầy đủ](https://github.com/cuongihere/quanlykho-nxd/releases/latest/download/KhoHoa-Windows-x64.zip) | Tải ZIP, giải nén **toàn bộ** ra một thư mục, chạy `quanlykho_nxd.exe`. Giữ các DLL và thư mục `data` cạnh EXE. |
-| [KhoHoa-Android-debug — bản 0.1.0](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561108595) | Tải ZIP, giải nén lấy `app-debug.apk`, chép sang điện thoại rồi cài. Đây là bản thử nghiệm nội bộ. |
+| [KhoHoa-Android-debug — bản 0.2.0](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46829738227/artifacts/15580460431) | Tải ZIP, giải nén lấy `app-debug.apk`, chép sang điện thoại rồi cài. Đây là bản thử nghiệm nội bộ. |
 
 Windows Releases chỉ được xuất bản sau khi build, đóng gói và kiểm tra mở EXE thành công; các gói được tải công khai. Android Artifacts có thể cần đăng nhập GitHub, lưu 30 ngày; nút **Run workflow** cho phép tạo lại từ mã nguồn.
 
@@ -48,7 +48,9 @@ Nếu hai máy cùng xử lý một UID offline, server chỉ nhận một phi�
 
 ## 4. In tem và xuất dữ liệu
 
-- In tem từ danh sách UID/chi tiết SKU hoặc phiếu nhập: PDF A4, 3 cột, QR và tên/mã sản phẩm. Bản đầu dùng nhãn khoảng **60 × 30 mm** để cắt/dán; chưa có cấu hình máy in nhiệt chuyên dụng.
+- In tem từ danh sách UID/chi tiết SKU hoặc phiếu nhập: chọn đúng UID, xem trước, chọn khổ tem/DPI và in thử một tem trước khi in hàng loạt. Mỗi QR giữ nguyên UID của món hàng.
+- **Cài đặt → Máy in tem**: lưu cách in trên từng thiết bị. Dùng máy in LAN đã thêm vào Windows qua driver; hoặc nhập IP/cổng để gửi trực tiếp TSPL/ZPL từ Windows/Android nếu máy hỗ trợ.
+- Có tem cuộn một trang/tem và giấy A4 nhiều tem/trang; khổ phổ biến 40 × 30, 50 × 30, 60 × 40 mm hoặc tùy chỉnh. App không tự gửi lại lượt in bị gián đoạn. [Cách thiết lập máy in LAN, khổ giấy và xử lý lỗi](IN_TEM_LAN.md).
 - **Cài đặt → Xuất dữ liệu**: CSV theo SKU, CSV từng UID hoặc JSON sao lưu đầy đủ thiết bị. CSV có BOM UTF-8 để Excel đọc tiếng Việt.
 - JSON bao gồm dữ liệu local, ảnh và phiếu chờ; không chứa khóa thiết bị. Lưu ở vị trí riêng của gia đình.
 - Khôi phục JSON chỉ vào kho local trống. Đây là phục hồi thiết bị thay thế: ngừng dùng thiết bị cũ, nhập lại khóa sau khi phục hồi. Với máy thứ hai còn hoạt động, nên cấp ID riêng và tải từ cùng backend thay vì nhân bản danh tính máy cũ.

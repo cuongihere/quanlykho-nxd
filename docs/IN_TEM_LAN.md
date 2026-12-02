@@ -2,6 +2,10 @@
 
 Từ bản **0.2.0**, app có tem cuộn theo kích thước milimét, xem trước, chọn từng UID, in thử và in hàng loạt. Tem dùng tên sản phẩm, SKU, mã của từng món và QR chứa nguyên UID. In lại giữ nguyên UID và không tạo giao dịch kho.
 
+![Giao diện in tem Windows, render bằng Flutter với UID mẫu](ui/screenshots/desktop-1366-label-print.png)
+
+[Giao diện điện thoại](ui/screenshots/android-390-label-print.png) · [Mẫu tem 50 × 30 mm](printing/samples/tem-50x30-203dpi.png) · [PDF tem cuộn mẫu](printing/samples/tem-cuon-50x30.pdf). Các mẫu minh họa dùng UID thử nghiệm, không phải hàng trong kho thật.
+
 ## 1. Chọn cách kết nối
 
 | Cách in | Windows | Android | Chuẩn bị |

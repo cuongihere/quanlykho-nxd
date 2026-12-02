@@ -78,3 +78,5 @@ Các nút in hiện có mở dialog chung `LabelPrintDialog`. PC dùng hai cột
 Cho chọn UID, tìm kiếm, chọn/bỏ chọn, số bản, khổ mm, DPI, giấy cuộn/A4 và cách in hệ thống/TSPL/ZPL. LAN hiển thị IP/cổng và nút kiểm tra kết nối. Xem trước sử dụng bitmap thật của UID đầu tiên được chọn. In thử luôn là một bản; nút chính ghi rõ tổng số tem, tối đa 500 tem/lượt. Khóa thao tác trong lúc gửi, hiển thị riêng lỗi, đã gửi và hủy hộp thoại; không báo giấy đã in xong từ kết quả TCP.
 
 Ảnh thực sinh từ widget với `DUMP_LABEL_UI=true`; test kiểm tra 360×800 và 1366×768, thêm ảnh kiểm tra 390×844. Hướng dẫn nghiệp vụ in tại [IN_TEM_LAN.md](../IN_TEM_LAN.md).
+
+[Ảnh in tem PC](screenshots/desktop-1366-label-print.png) · [Ảnh in tem Android](screenshots/android-390-label-print.png). Ảnh dùng PNG từ renderer tem thật, nạp đầy đủ font chữ/biểu tượng và chờ giải mã ảnh trước khi chụp.

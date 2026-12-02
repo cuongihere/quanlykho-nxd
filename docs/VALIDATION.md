@@ -1,6 +1,36 @@
-# Kiểm chứng phiên bản 0.1.0
+# Kiểm chứng các phiên bản
 
 Ngày 02/12/2026. Tài liệu ghi những gì đã thực thi, tách biệt với bước cài đặt thực tế còn lại.
+
+## Phiên bản 0.2.0 — in tem cuộn và LAN
+
+Mã ứng dụng tại commit [`1947edf`](https://github.com/cuongihere/quanlykho-nxd/commit/1947edf7659ff1f04c67944270d7dc3115a56c48). Workflow phát hành: [46829738227](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46829738227).
+
+| Kiểm tra | Kết quả đã thực thi |
+|---|---|
+| Flutter analyzer | Không có lỗi/cảnh báo |
+| Flutter tests | **90/90 pass** trong CI, gồm kiểm thử kho/SQLite/sync cũ và in tem mới |
+| Backend Node | **18/18 pass**; code tồn kho/backend không thay đổi |
+| Renderer tem | QR nguyên UID, vùng trắng bốn module, pixel nguyên, chữ tiếng Việt, mã đầy đủ; khổ nhỏ/lớn ở 203/300 DPI |
+| PDF | Kiểm số trang/kích thước; đã render và xem từng trang: tem cuộn 50×30 mm có hai trang cho hai bản, A4 100×100 mm có hai trang cho ba tem |
+| TCP | Server loopback nhận đủ **1 MiB** dữ liệu nhị phân đúng thứ tự, đúng một kết nối và EOF; probe không gửi byte, lỗi/timeout không tự retry |
+| Cấu hình máy in | Ghi/mở lại trên đường dẫn có dấu, file hỏng, thay thế lỗi, bản trước, ghi đồng thời; không chạm DB kho |
+| Luồng in | Chọn đúng UID, số bản, chặn UID trùng, toàn bộ lượt phải render xong trước khi gửi, khóa thao tác đồng thời, xử lý hủy hộp thoại/lỗi gửi |
+| UI | Không overflow ở 360×800 và 1366×768; ảnh thật desktop 1366×768 và Android 390×844, chờ giải mã PNG trước khi chụp |
+| Windows release | Build 0.2.0+2 thành công; 20 bootstrap tests PowerShell 5.1 pass, EXE từ ZIP mở được và nạp runtime C++ trong thư mục app |
+| Android debug APK | Build thành công; [artifact 0.2.0](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46829738227/artifacts/15580460431), ZIP 109.987.060 byte |
+| Phát hành công khai | [windows-build-6](https://github.com/cuongihere/quanlykho-nxd/releases/tag/windows-build-6); đủ launcher, runtime và manifest SHA-256 |
+| Cài/mở từ bản công khai | Windows runner riêng không setup Flutter, BAT thật, PowerShell 5.1, đường dẫn có dấu/khoảng trắng, PATH sạch; EXE đúng commit phản hồi |
+
+[Mẫu PNG/PDF](printing/samples/) · [Ảnh PC](ui/screenshots/desktop-1366-label-print.png) · [Ảnh Android](ui/screenshots/android-390-label-print.png). Các ảnh được render từ widget/renderer của Flutter bằng UID mẫu; không phải mockup AI hay ảnh chụp máy in vật lý.
+
+Workflow main [46829738227](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46829738227) đã **thành công cả năm job**. Runtime Windows [KhoHoa-Windows-x64.zip](https://github.com/cuongihere/quanlykho-nxd/releases/download/windows-build-6/KhoHoa-Windows-x64.zip) có **18.768.250 byte**, SHA-256 `5a5db2fa7fe34eb34d9a4384687dc5587fe6ce150ea1941a3fef5127e2c7272d`. [KhoHoa-Launcher.zip](https://github.com/cuongihere/quanlykho-nxd/releases/download/windows-build-6/KhoHoa-Launcher.zip) có 6.317 byte. Bằng chứng log: `PASS: public BAT first-install, Windows PowerShell 5.1, Unicode/space path, clean PATH, commit 1947edf7659ff1f04c67944270d7dc3115a56c48`.
+
+Bản kiểm tra trước phát hành [46828966230](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46828966230) cũng đã build thành công Windows/Android. Bộ kiểm thử mới được chạy bằng CI; phiên này không tuyên bố chạy Flutter local vì bước bootstrap local bị kiểm soát tự động chặn khi thử truy cập endpoint metadata của môi trường. Đã chuyển sang runner GitHub, không vượt qua chặn local.
+
+**Giới hạn xác minh:** chưa có model/khổ tem của máy in gia đình và chưa in ra giấy thật. TSPL/ZPL được kiểm theo tài liệu hãng và byte fixtures; TCP loopback không xác minh firmware, cảm biến giấy, driver hoặc số tem thực tế đã ra. Cần in thử một tem và quét lại trên thiết bị theo [IN_TEM_LAN.md](IN_TEM_LAN.md).
+
+Các phần bên dưới giữ bằng chứng của phiên bản 0.1.0 và bộ tải Windows ban đầu.
 
 ## Cập nhật bộ khởi chạy Windows
 
