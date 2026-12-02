@@ -324,8 +324,9 @@ class _LabelPrintDialogState extends State<LabelPrintDialog> {
                               ],
                               LayoutBuilder(
                                 builder: (context, constraints) {
-                                  if (widget.settingsOnly)
+                                  if (widget.settingsOnly) {
                                     return _configuration();
+                                  }
                                   if (constraints.maxWidth < 730) {
                                     return Column(
                                       crossAxisAlignment:
@@ -558,7 +559,14 @@ class _LabelPrintDialogState extends State<LabelPrintDialog> {
         const SizedBox(height: 14),
         Row(
           children: [
-            Expanded(child: _dimension(_gap, 'Khe tem (mm)', 'label-gap')),
+            Expanded(
+              child: _dimension(
+                _gap,
+                'Khe tem (mm)',
+                'label-gap',
+                enabled: _paper == LabelPaper.roll,
+              ),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: DropdownButtonFormField<int>(
@@ -587,6 +595,8 @@ class _LabelPrintDialogState extends State<LabelPrintDialog> {
               ? _method == LabelPrintMethod.zpl
                     ? 'Dùng tem một cột. Máy ZPL cần được căn chỉnh cảm biến theo cuộn tem; khe tem lớn hơn 0 chọn giấy có khe. Đặt đúng độ phân giải của máy.'
                     : 'Dùng tem một cột. Đặt đúng khe hở giữa hai tem và độ phân giải ghi trên máy in.'
+              : _paper == LabelPaper.a4
+              ? 'Giấy A4 dùng lề 10 mm, các tem cách nhau 2 mm. Chọn tỉ lệ 100% khi in.'
               : 'Trong hộp thoại in, chọn đúng khổ giấy và tỉ lệ 100%; tắt co giãn vừa trang.',
           style: const TextStyle(
             fontSize: 11,
@@ -601,11 +611,12 @@ class _LabelPrintDialogState extends State<LabelPrintDialog> {
   Widget _dimension(
     TextEditingController controller,
     String label,
-    String key,
-  ) => TextField(
+    String key, {
+    bool enabled = true,
+  }) => TextField(
     key: ValueKey(key),
     controller: controller,
-    enabled: !_busy,
+    enabled: !_busy && enabled,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
     onChanged: (_) => _schedulePreview(),
