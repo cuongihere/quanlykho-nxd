@@ -10,7 +10,7 @@ import 'package:quanlykho_nxd/printing/printer_connection_stub.dart';
 
 void main() {
   test(
-    'one raw TCP send preserves all bytes exactly once and closes',
+    'one raw TCP send preserves a 1 MiB binary job exactly once and closes',
     () async {
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final received = Completer<List<int>>();
@@ -28,12 +28,16 @@ void main() {
         await subscription.cancel();
         await server.close();
       });
-      final bytes = Uint8List.fromList([
-        ...'SIZE 50 mm,30 mm\r\nBITMAP 0,0,2,1,0,'.codeUnits,
-        0x00,
-        0xff,
-        ...'\r\nPRINT 1,1\r\n'.codeUnits,
-      ]);
+      // Exercise buffered writes across many TCP chunks, including every byte
+      // value, rather than a small command that fits in one socket buffer.
+      final bytes = Uint8List(1024 * 1024);
+      for (var i = 0; i < bytes.length; i++) {
+        bytes[i] = (i * 73 + 19) & 0xff;
+      }
+      final start = 'NXD-PRINT-JOB-START\r\n'.codeUnits;
+      final end = '\r\nNXD-PRINT-JOB-END\r\n'.codeUnits;
+      bytes.setRange(0, start.length, start);
+      bytes.setRange(bytes.length - end.length, bytes.length, end);
       await IoPrinterConnection().send('127.0.0.1', server.port, bytes);
       expect(await received.future.timeout(const Duration(seconds: 3)), bytes);
       expect(connections, 1);

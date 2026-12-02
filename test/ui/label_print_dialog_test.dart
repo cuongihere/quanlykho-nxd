@@ -103,6 +103,9 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/NotoSans-Regular.ttf'))
       ..addFont(rootBundle.load('assets/fonts/NotoSans-Bold.ttf'));
     await font.load();
+    final icons = FontLoader('MaterialIcons')
+      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+    await icons.load();
   });
 
   Future<void> open(
@@ -121,6 +124,7 @@ void main() {
       RepaintBoundary(
         key: boundary,
         child: MaterialApp(
+          debugShowCheckedModeBanner: false,
           theme: buildAppTheme(),
           home: Scaffold(
             body: LabelPrintDialog(
@@ -349,9 +353,10 @@ void main() {
           () => LabelRenderer().render(_labels.first, settings),
         );
         expect(bitmap, isNotNull);
+        final renderedBitmap = bitmap!;
         final printer = _FakePrinter()
           ..settings = settings
-          ..previewBitmap = bitmap;
+          ..previewBitmap = renderedBitmap;
         final boundaryKey = GlobalKey();
         await open(
           tester,
@@ -359,6 +364,23 @@ void main() {
           size: viewport.value,
           boundary: boundaryKey,
         );
+        final preview = find.byKey(const ValueKey('label-raster-preview'));
+        expect(preview, findsOneWidget);
+        // Image codecs run outside the widget test's fake clock. Await the
+        // real PNG decode, then repaint before taking visual evidence.
+        await tester.runAsync(
+          () => precacheImage(
+            MemoryImage(renderedBitmap.png),
+            tester.element(preview),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final displayedImage = tester.widget<RawImage>(
+          find.descendant(of: preview, matching: find.byType(RawImage)),
+        );
+        expect(displayedImage.image, isNotNull);
+        expect(displayedImage.image!.width, renderedBitmap.width);
+        expect(displayedImage.image!.height, renderedBitmap.height);
         expect(tester.takeException(), isNull);
         final boundary =
             boundaryKey.currentContext!.findRenderObject()!
