@@ -2,7 +2,7 @@
 
 Ứng dụng Flutter cho **Windows và Android** quản lý hoa giả, bình, phụ kiện và bình hoa thành phẩm. Mỗi cành/bình có UID riêng; các máy dùng SQLite local và đồng bộ chung qua Google Apps Script + Sheets. Google Drive giữ ảnh và bản sao lưu; không cần PC bật liên tục.
 
-**Phiên bản đầu: 0.1.0 — ngày 02/12/2026.** Đã có mã ứng dụng, backend Google và kiểm thử tự động. Backend cần được cài một lần bằng tài khoản Google của gia đình. Trạng thái kiểm chứng thực tế nằm trong [VALIDATION.md](docs/VALIDATION.md); chưa coi kiểm thử giả lập là nghiệm thu trên thiết bị và tài khoản Google thật.
+**Phiên bản đầu: 0.1.0 — ngày 02/12/2026.** Đã có mã ứng dụng, backend Google, kiểm thử tự động và **build Windows/Android thành công**. Backend cần được cài một lần bằng tài khoản Google của gia đình. Trạng thái kiểm chứng thực tế nằm trong [VALIDATION.md](docs/VALIDATION.md); chưa coi kiểm thử giả lập là nghiệm thu trên thiết bị và tài khoản Google thật.
 
 ## Lấy bản chạy
 
@@ -10,8 +10,10 @@ Mở [GitHub Actions](https://github.com/cuongihere/quanlykho-nxd/actions/workfl
 
 | Nền tảng | Artifact | Cách mở |
 |---|---|---|
-| Windows x64 | `KhoHoa-Windows` | Giải nén toàn bộ ZIP rồi chạy `quanlykho_nxd.exe`. Giữ DLL và thư mục `data` cạnh EXE. |
-| Android | `KhoHoa-Android-debug` | Giải nén ZIP, cài `app-debug.apk`. Đây là APK thử nghiệm nội bộ. |
+| Windows x64 | [KhoHoa-Windows](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561713722) | Giải nén toàn bộ ZIP rồi chạy `quanlykho_nxd.exe`. Giữ DLL và thư mục `data` cạnh EXE. |
+| Android | [KhoHoa-Android-debug](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561108595) | Giải nén ZIP, cài `app-debug.apk`. Đây là APK thử nghiệm nội bộ. |
+
+Hai liên kết trên thuộc [lần build 0.1.0 đã thành công](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262).
 
 - [Hướng dẫn cài, sử dụng và tự build](docs/HUONG_DAN_CHAY.md)
 - [Cài Google để PC và Android dùng chung kho](docs/GOOGLE_SETUP.md)

@@ -31,7 +31,24 @@ Các kiểm thử Apps Script dùng **fake Google services** để thực thi co
 
 ## Bản cài native
 
-Workflow [Kiểm thử và tạo bản cài](https://github.com/cuongihere/quanlykho-nxd/actions/workflows/build.yml) chạy kiểm thử trước, sau đó build Windows release và Android debug. Chỉ tải artifact của lần chạy đã thành công. Kết quả native được cập nhật sau lần chạy CI đầu tiên.
+Workflow [lần chạy 46791501262](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262) đã **thành công cả ba job** ngày 02/12/2026, dùng mã nguồn commit [`22273bc`](https://github.com/cuongihere/quanlykho-nxd/commit/22273bc7e73753bb8441c9a02be06a4f0cc74350):
+
+| Job | Kết quả | Artifact |
+|---|---|---|
+| Kiểm thử kho và đồng bộ | Analyzer, 41 Flutter tests, 18 Node tests thành công | — |
+| Windows portable | `flutter build windows --release` thành công | [KhoHoa-Windows](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561713722), ZIP 18.131.113 byte |
+| Android APK thử nghiệm | `flutter build apk --debug` thành công | [KhoHoa-Android-debug](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561108595), ZIP 109.918.985 byte |
+
+Đã đối chiếu log build, xác nhận file `quanlykho_nxd.exe` và `app-debug.apk`, artifact có dung lượng và chưa hết hạn. Các ZIP này lưu đến 01/01/2027 theo chính sách 30 ngày; có thể chạy workflow để tạo lại.
+
+SHA-256 của ZIP do GitHub Actions trả về:
+
+```text
+Windows: 55e8f9159698b06d4aecae4ace049b6a8bc14d7cbc83f9b884502654a2c25508
+Android: d3bed3c925a579f0329986153bdd7d518f7c7da0c27a35fa3c0831c39711cdd1
+```
+
+Build thành công không đồng nghĩa đã cài/chạy trên thiết bị vật lý. Các bước dưới đây vẫn cần nghiệm thu bằng máy và tài khoản của chủ kho.
 
 ## Các bước nghiệm thu thực tế còn lại
 

@@ -8,8 +8,8 @@ Mở [GitHub Actions của repo](https://github.com/cuongihere/quanlykho-nxd/act
 
 | File | Cách dùng |
 |---|---|
-| `KhoHoa-Windows` | Tải ZIP, giải nén **toàn bộ** ra một thư mục, chạy `quanlykho_nxd.exe`. Giữ các DLL và thư mục `data` cạnh EXE. |
-| `KhoHoa-Android-debug` | Tải ZIP, giải nén lấy `app-debug.apk`, chép sang điện thoại rồi cài. Đây là bản thử nghiệm nội bộ. |
+| [KhoHoa-Windows — bản 0.1.0](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561713722) | Tải ZIP, giải nén **toàn bộ** ra một thư mục, chạy `quanlykho_nxd.exe`. Giữ các DLL và thư mục `data` cạnh EXE. |
+| [KhoHoa-Android-debug — bản 0.1.0](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46791501262/artifacts/15561108595) | Tải ZIP, giải nén lấy `app-debug.apk`, chép sang điện thoại rồi cài. Đây là bản thử nghiệm nội bộ. |
 
 Artifacts chỉ có sau khi cả kiểm thử và build thành công. Có thể cần đăng nhập GitHub để tải. Chúng được lưu 30 ngày; nút **Run workflow** cho phép tạo lại từ mã nguồn.
 
