@@ -7,11 +7,25 @@ Ngày 02/12/2026. Tài liệu ghi những gì đã thực thi, tách biệt vớ
 Đã thay đường chạy phụ thuộc Flutter bằng bộ tải runtime công khai vào `app`. [Hướng dẫn Windows](WINDOWS_LAUNCHER.md) mô tả cách dùng và vị trí dữ liệu.
 
 - `scripts/windows/tests/Bootstrap.Tests.ps1`: **20/20 pass** trên PowerShell 7.7/Linux, không Pester. Kiểm tra cài lần đầu, đường dẫn Unicode/khoảng trắng, mở offline, mất DLL, thiếu AOT, SHA sai, ZIP traversal, tải gián đoạn, giữ bản cũ khi cập nhật lỗi, rebuild cùng commit, khóa cài đặt và response JSON dạng string/byte[]/UTF-8 BOM.
-- Script sử dụng cú pháp PowerShell 5.1; kiểm chứng PowerShell 5.1 và chạy EXE thật phải qua Windows CI.
+- **20/20 test cũng pass trên Windows PowerShell 5.1** trong CI, gồm regression cho JSON attachment của GitHub.
 - Packaging kèm runtime C++ từ Visual Studio Redist, xác minh PE x64 và thử EXE từ ZIP với PATH chỉ Windows. Luồng tải release công khai được kiểm tra riêng sau phát hành.
 - Không di chuyển hoặc thay đổi SQLite/token của thiết bị. Bộ tải chỉ quản lý các file chương trình trong `app`.
 
-Kết quả CI của cập nhật này được ghi sau khi workflow hoàn tất; các bằng chứng 0.1.0 bên dưới thuộc bản build ban đầu.
+Workflow [46808482422](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46808482422), commit [`ada3566`](https://github.com/cuongihere/quanlykho-nxd/commit/ada3566057d5763513ffc0b1c60b0aa940e1de6d), đã **thành công cả năm job**:
+
+| Kiểm tra cập nhật Windows | Kết quả thực tế |
+|---|---|
+| Kiểm thử ứng dụng/backend | Analyzer sạch, 41 Flutter tests và 18 Node tests pass |
+| PowerShell 5.1 | 20 bootstrap tests pass |
+| Đóng gói native | Build release, kiểm PE x64, mở EXE từ ZIP; MSVCP140/VCRUNTIME140/VCRUNTIME140_1 nạp từ thư mục app |
+| Phát hành | [windows-build-3](https://github.com/cuongihere/quanlykho-nxd/releases/tag/windows-build-3), có launcher ZIP, runtime ZIP và manifest SHA-256 |
+| Cài lần đầu từ bản công khai | Windows runner riêng, không setup Flutter; tải public không token, chạy BAT thật trong đường dẫn có dấu/khoảng trắng, PATH chỉ Windows; xác nhận đúng commit và cửa sổ EXE phản hồi |
+
+Gói đã kiểm tra: [KhoHoa-Launcher.zip](https://github.com/cuongihere/quanlykho-nxd/releases/download/windows-build-3/KhoHoa-Launcher.zip) **6.317 byte**, tự tải [runtime Windows](https://github.com/cuongihere/quanlykho-nxd/releases/download/windows-build-3/KhoHoa-Windows-x64.zip) **18.982.251 byte**. SHA-256 runtime: `59a2a36f415c0226d3a79b3f6fe9c9fecfe6455c9c871d4c917e15197a64d239`.
+
+Bằng chứng cài công khai từ log: `PASS: public BAT first-install, Windows PowerShell 5.1, Unicode/space path, clean PATH`. Luồng này đã bắt và giúp sửa lỗi Windows PowerShell đọc JSON attachment thành `byte[]`; hiện decode UTF-8 trước khi parse, có regression test cho string/bytes/BOM.
+
+Các bằng chứng 0.1.0 bên dưới thuộc bản build ban đầu; các bước Google/camera/máy in vật lý vẫn cần nghiệm thu riêng.
 
 ## Kết quả tại môi trường phát triển
 

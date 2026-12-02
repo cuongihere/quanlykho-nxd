@@ -1,5 +1,7 @@
 # Windows: tự tải đủ ứng dụng vào thư mục app
 
+Đã kiểm chứng đầy đủ bằng [Windows CI, build 3](https://github.com/cuongihere/quanlykho-nxd/actions/runs/46808482422): tải launcher công khai, chạy BAT thật bằng PowerShell 5.1, tải đủ runtime và mở EXE. [Bản launcher đã kiểm tra](https://github.com/cuongihere/quanlykho-nxd/releases/download/windows-build-3/KhoHoa-Launcher.zip).
+
 ## Dùng bình thường
 
 1. Tải [KhoHoa-Launcher.zip](https://github.com/cuongihere/quanlykho-nxd/releases/latest/download/KhoHoa-Launcher.zip).
