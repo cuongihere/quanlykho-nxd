@@ -40,13 +40,24 @@ function ConvertTo-KhoHoaManifest {
     }
 }
 
+function ConvertFrom-KhoHoaJsonContent {
+    param([Parameter(Mandatory = $true)]$Content)
+    # Windows PowerShell may expose a downloaded attachment as byte[], even for JSON.
+    # Never pipe that array: ConvertFrom-Json would receive each byte separately.
+    if ($Content -is [byte[]]) { $json = [Text.Encoding]::UTF8.GetString($Content) }
+    elseif ($Content -is [string]) { $json = $Content }
+    else { throw 'Không đọc được định dạng thông tin bản cài.' }
+    $json = $json.TrimStart([char]0xFEFF)
+    return (ConvertFrom-Json -InputObject $json -ErrorAction Stop)
+}
+
 function Get-KhoHoaRelease {
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol =
         [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $response = Invoke-WebRequest -Uri $script:KhoHoaManifestUrl -UseBasicParsing `
         -Headers @{ 'User-Agent' = 'KhoHoa-NXD-Launcher/1' } -TimeoutSec 45 -MaximumRedirection 5
-    $response.Content | ConvertFrom-Json
+    ConvertFrom-KhoHoaJsonContent -Content $response.Content
 }
 
 function Save-KhoHoaDownload {

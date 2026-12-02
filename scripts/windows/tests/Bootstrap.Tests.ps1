@@ -24,6 +24,8 @@ if (-not (Test-Path -LiteralPath $BootstrapPath -PathType Leaf)) {
 
 # Import functions without running the launcher or requiring Windows/Flutter.
 . $BootstrapPath
+# Keep the real HTTP-response parsing path before installing the release mock.
+$script:OriginalGetKhoHoaRelease = (Get-Command Get-KhoHoaRelease -CommandType Function).ScriptBlock
 
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -42,6 +44,8 @@ $script:DownloadCallCount = 0
 $script:NetworkForbidden = $false
 $script:DownloadMode = 'ok'
 $script:ReleaseError = ''
+$script:WebFixtureContent = $null
+$script:WebRequestCount = 0
 $script:OldAppData = $env:APPDATA
 $script:OldLocalAppData = $env:LOCALAPPDATA
 
@@ -136,6 +140,32 @@ function New-NxdFixture {
     $script:ReleaseError = ''
 }
 
+function Invoke-NxdRealReleaseParser {
+    param([object]$Content)
+    $script:WebFixtureContent = $Content
+    $script:WebRequestCount = 0
+    # This function shadows only the HTTP call while executing the original
+    # Get-KhoHoaRelease body. A byte[] stays a property value, exactly as an
+    # Invoke-WebRequest attachment response, without accidental enumeration.
+    function Invoke-WebRequest {
+        param(
+            [string]$Uri,
+            [switch]$UseBasicParsing,
+            [hashtable]$Headers,
+            [int]$TimeoutSec,
+            [int]$MaximumRedirection
+        )
+        $script:WebRequestCount++
+        Assert-NxdEqual $script:KhoHoaManifestUrl $Uri 'Real release parser must request the configured manifest URL.'
+        return [pscustomobject]@{ Content = $script:WebFixtureContent }
+    }
+    $parsed = & $script:OriginalGetKhoHoaRelease
+    Assert-NxdEqual 1 $script:WebRequestCount 'Real release parser must consume exactly one mocked HTTP response.'
+    # Validate the real schema too: the former byte pipeline bug returned an
+    # array of JSON numbers, not the manifest object required by the installer.
+    return (ConvertTo-KhoHoaManifest -Value $parsed)
+}
+
 # These two mocks are deliberately installed AFTER dot-sourcing the real helper.
 # Release validation, hashing, extraction, locking and atomic switching still run.
 function Get-KhoHoaRelease {
@@ -208,6 +238,47 @@ function Invoke-NxdCase {
 }
 
 try {
+    Invoke-NxdCase 'Actual release parser accepts Invoke-WebRequest string content' {
+        New-NxdFixture
+        $json = $script:FixtureManifest | ConvertTo-Json -Depth 8
+        $manifest = Invoke-NxdRealReleaseParser -Content $json
+        Assert-NxdEqual 1 $manifest.schemaVersion 'String JSON must preserve schemaVersion.'
+        Assert-NxdEqual $script:FixtureManifest.commit $manifest.commit 'String JSON must preserve the release commit.'
+        Assert-NxdEqual $script:FixtureManifest.sha256 $manifest.sha256 'String JSON must preserve the archive checksum.'
+    }
+
+    Invoke-NxdCase 'Actual release parser decodes GitHub attachment byte array as one UTF8 JSON document' {
+        New-NxdFixture
+        $json = $script:FixtureManifest | ConvertTo-Json -Depth 8
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+        Assert-NxdTrue ($bytes -is [byte[]]) 'Fixture must exercise an actual byte array response.'
+        $manifest = Invoke-NxdRealReleaseParser -Content $bytes
+        Assert-NxdEqual 1 $manifest.schemaVersion 'Attachment bytes must decode to the manifest, not enumerated JSON numbers.'
+        Assert-NxdEqual $script:FixtureManifest.downloadUrl $manifest.downloadUrl 'Decoded attachment must pass trusted download URL validation.'
+        Assert-NxdEqual $script:FixtureManifest.sha256 $manifest.sha256 'Attachment decoding must preserve the exact SHA256.'
+    }
+
+    Invoke-NxdCase 'Actual release parser accepts UTF8 BOM in byte and string content' {
+        New-NxdFixture
+        $json = $script:FixtureManifest | ConvertTo-Json -Depth 8
+        $bomText = [string][char]0xFEFF + $json
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($bomText)
+        $fromBytes = Invoke-NxdRealReleaseParser -Content $bytes
+        $fromText = Invoke-NxdRealReleaseParser -Content $bomText
+        Assert-NxdEqual 1 $fromBytes.schemaVersion 'UTF8 BOM bytes must be stripped before JSON parsing.'
+        Assert-NxdEqual $script:FixtureManifest.sha256 $fromBytes.sha256 'BOM removal must preserve the checksum.'
+        Assert-NxdEqual $fromBytes.commit $fromText.commit 'String and byte response parsing must agree.'
+    }
+
+    Invoke-NxdCase 'Actual release parser rejects malformed response text and bytes' {
+        $invalid = '{"schemaVersion":'
+        Assert-NxdThrows { Invoke-NxdRealReleaseParser -Content $invalid } 'Malformed string JSON cannot produce a manifest.'
+        Assert-NxdEqual 1 $script:WebRequestCount 'Malformed response test must still execute the real release fetch function.'
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($invalid)
+        Assert-NxdThrows { Invoke-NxdRealReleaseParser -Content $bytes } 'Malformed UTF8 attachment cannot produce a manifest.'
+        Assert-NxdEqual 1 $script:WebRequestCount 'Malformed byte response must exercise the real HTTP decoding path.'
+    }
+
     Invoke-NxdCase 'First install includes EXE, runtime DLLs and nested data under app root with spaces and Unicode' {
         $root = New-NxdAppRoot
         New-NxdFixture
